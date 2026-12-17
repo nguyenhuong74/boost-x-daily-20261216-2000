@@ -45,9 +45,16 @@ for (const entry of posts) {
   const match = statusUrl.exec(entry.trim());
   if (!match) fail(`not an https x.com status URL: ${entry}`);
   const [, handle, id] = match;
-  if (/^0+$/.test(id) || id.length < 10) fail(`suspicious status id: ${entry}`);
+  if (id.startsWith("0") || id.length < 15) {
+    fail(
+      `invalid status id "${id}" in ${entry}: ids must not start with 0 ` +
+        `and must have at least 15 digits`,
+    );
+  }
   handles.add(handle.toLowerCase());
-  if (ids.has(id)) fail(`repeated status id: ${id}`);
+  if (ids.has(id)) {
+    fail(`duplicate status id ${id} at entry "${entry}": each post must be unique`);
+  }
   ids.add(id);
 }
 
